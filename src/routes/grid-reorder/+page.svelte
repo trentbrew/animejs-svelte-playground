@@ -121,16 +121,33 @@
 		return Math.min(idx, maxIndex);
 	};
 
-	const reflow = (skipIndex) => {
+	const reflow = (skipIndex, dragAxis = 'vertical') => {
 		draggables.forEach((item, i) => {
 			if (i === skipIndex) return;
-			const { x, y } = indexToXY(i);
-			animate(item, {
-				x,
-				y,
-				duration: 360,
-				ease: eases.outBack(1.5)
-			});
+			const { x: targetX, y: targetY } = indexToXY(i);
+			const dx = Math.abs(item.x - targetX);
+			const dy = Math.abs(item.y - targetY);
+			if (dx < 0.5 && dy < 0.5) return;
+
+			if (dragAxis === 'vertical') {
+				if (dy > 0.5) animate(item, { y: targetY, duration: 360, ease: eases.outBack(1.5) });
+				if (dx > 0.5)
+					animate(item, {
+						x: targetX,
+						duration: 200,
+						ease: eases.outQuart,
+						delay: dy > 0.5 ? 160 : 0
+					});
+			} else {
+				if (dx > 0.5) animate(item, { x: targetX, duration: 360, ease: eases.outBack(1.5) });
+				if (dy > 0.5)
+					animate(item, {
+						y: targetY,
+						duration: 200,
+						ease: eases.outQuart,
+						delay: dx > 0.5 ? 160 : 0
+					});
+			}
 		});
 	};
 
@@ -145,13 +162,25 @@
 				animate(self.$target, { scale: 1.1, duration: 150, ease: 'cubicBezier(0.2, 0, 0, 1)' });
 			},
 			onRelease: (self) => {
-				runPostInteractionCheck();
+				const idx = draggables.indexOf(self);
+				const { x, y } = indexToXY(idx);
+				animate(self, {
+					x,
+					y,
+					duration: 300,
+					ease: eases.outBack(1.3),
+					onComplete: () => {
+						if (self.$target.classList.contains('dragging')) return;
+						utils.set(self, { x, y });
+					}
+				});
 				animate(self.$target, {
 					scale: 1.0,
 					duration: 220,
 					ease: eases.outQuart,
 					onComplete: () => self.$target.classList.remove('dragging')
 				});
+				runPostInteractionCheck();
 			},
 			onSnap: (self) => {
 				const now = performance.now();
@@ -168,11 +197,18 @@
 				recordSnap(from, to);
 				snapLockUntil = now + SNAP_LOCK_MS;
 
+				const fromCol = from % COLS;
+				const fromRow = Math.floor(from / COLS);
+				const toCol = to % COLS;
+				const toRow = Math.floor(to / COLS);
+				const dragAxis =
+					Math.abs(toRow - fromRow) >= Math.abs(toCol - fromCol) ? 'vertical' : 'horizontal';
+
 				const [movedItem] = items.splice(from, 1);
 				items.splice(to, 0, movedItem);
 				const [movedDrag] = draggables.splice(from, 1);
 				draggables.splice(to, 0, movedDrag);
-				reflow(to);
+				reflow(to, dragAxis);
 			}
 		});
 
@@ -204,10 +240,7 @@
 		draggables.splice(index, 1);
 		items = items.filter((_, i) => i !== index);
 		tick().then(() => {
-			draggables.forEach((d, i) => {
-				const { x, y } = indexToXY(i);
-				animate(d, { x, y, duration: 360, ease: eases.outBack(1.5) });
-			});
+			reflow(-1, 'vertical');
 		});
 	};
 
@@ -228,7 +261,7 @@
 			</div>
 			<div class="grid-bounds" style="width: {gridW}px; height: {gridH}px; padding: {PAD}px;">
 				{#each items as item, i (item.id)}
-					<div class="draggable grid-cell">
+					<div class="draggable grid-cell" class:color-b={item.id % 2 === 0}>
 						<span class="box-number">{item.id}</span>
 						<button class="delete-btn" onclick={() => deleteBox(i)} aria-label="Delete box"
 							>×</button
@@ -292,7 +325,7 @@
 	.grid-cell:global(.dragging) {
 		z-index: 20;
 	}
-	.grid-cell:nth-child(even) {
+	.grid-cell.color-b {
 		background-color: var(--yellow, #ffd166);
 		color: var(--black, #1a1a1a);
 	}
