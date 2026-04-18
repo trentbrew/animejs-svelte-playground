@@ -1,0 +1,41 @@
+<script>
+  import '../lib/app.css';
+  import { onMount } from 'svelte';
+  import { engine } from 'animejs';
+
+  onMount(() => {
+    engine.timeUnit = 'ms';
+  });
+</script>
+
+<div class="layout">
+  <nav>
+    <a href="/fixed">Fixed</a> |
+    <a href="/snap">Snap</a> |
+    <a href="/snap-x">Snap X</a> |
+    <a href="/snap-y">Snap Y</a> |
+    <a href="/container">Container</a> |
+    <a href="/container-scroll">Container Scroll</a> |
+    <a href="/transformed-container">Transformed</a> |
+    <a href="/snap-carousel">Snap Carousel</a> |
+    <a href="/bounded-flick">Bounded Flick</a> |
+    <a href="/infinite-flick">Object Target</a> |
+    <a href="/onsnap-callback-y">onSnap Callback Y</a> |
+    <a href="/onsnap-callback-x">onSnap Callback X</a> |
+    <a href="/grid-reorder">Grid Reorder</a> |
+    <a href="/array-container">Array Container</a> |
+    <a href="/dynamic-padding">Dynamic</a> |
+    <a href="/drawer">Drawer + Map Props</a>
+  </nav>
+  <main id="draggables" class="grid">
+    <slot />
+  </main>
+</div>
+
+<style>
+  .layout { display: flex; flex-direction: column; height: 100vh; overflow: hidden; background: var(--black, #000); }
+  nav { padding: 1rem; background: rgba(0,0,0,0.8); z-index: 9999; display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; position: fixed; top: 0; left: 0; right: 0; backdrop-filter: blur(10px); border-bottom: 1px solid rgba(255,255,255,0.1); }
+  nav a { color: #fff; text-decoration: none; font-family: 'Input Mono', monospace; font-size: 0.9rem;}
+  nav a:hover { color: var(--yellow, #ffd166); }
+  main { margin-top: 4rem; flex: 1; position: relative; display: flex; align-items: center; justify-content: center; }
+</style>

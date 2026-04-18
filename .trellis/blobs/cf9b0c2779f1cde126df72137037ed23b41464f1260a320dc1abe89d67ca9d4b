@@ -1,0 +1,59 @@
+
+// this file is generated — do not edit it
+
+
+declare module "svelte/elements" {
+	export interface HTMLAttributes<T> {
+		'data-sveltekit-keepfocus'?: true | '' | 'off' | undefined | null;
+		'data-sveltekit-noscroll'?: true | '' | 'off' | undefined | null;
+		'data-sveltekit-preload-code'?:
+			| true
+			| ''
+			| 'eager'
+			| 'viewport'
+			| 'hover'
+			| 'tap'
+			| 'off'
+			| undefined
+			| null;
+		'data-sveltekit-preload-data'?: true | '' | 'hover' | 'tap' | 'off' | undefined | null;
+		'data-sveltekit-reload'?: true | '' | 'off' | undefined | null;
+		'data-sveltekit-replacestate'?: true | '' | 'off' | undefined | null;
+	}
+}
+
+export {};
+
+
+declare module "$app/types" {
+	type MatcherParam<M> = M extends (param : string) => param is (infer U extends string) ? U : string;
+
+	export interface AppTypes {
+		RouteId(): "/" | "/array-container" | "/bounded-flick" | "/container-scroll" | "/container" | "/drawer" | "/dynamic-padding" | "/fixed" | "/grid-reorder" | "/infinite-flick" | "/onsnap-callback-x" | "/onsnap-callback-y" | "/snap-carousel" | "/snap-x" | "/snap-y" | "/snap" | "/transformed-container";
+		RouteParams(): {
+			
+		};
+		LayoutParams(): {
+			"/": Record<string, never>;
+			"/array-container": Record<string, never>;
+			"/bounded-flick": Record<string, never>;
+			"/container-scroll": Record<string, never>;
+			"/container": Record<string, never>;
+			"/drawer": Record<string, never>;
+			"/dynamic-padding": Record<string, never>;
+			"/fixed": Record<string, never>;
+			"/grid-reorder": Record<string, never>;
+			"/infinite-flick": Record<string, never>;
+			"/onsnap-callback-x": Record<string, never>;
+			"/onsnap-callback-y": Record<string, never>;
+			"/snap-carousel": Record<string, never>;
+			"/snap-x": Record<string, never>;
+			"/snap-y": Record<string, never>;
+			"/snap": Record<string, never>;
+			"/transformed-container": Record<string, never>
+		};
+		Pathname(): "/" | "/array-container" | "/bounded-flick" | "/container-scroll" | "/container" | "/drawer" | "/dynamic-padding" | "/fixed" | "/grid-reorder" | "/infinite-flick" | "/onsnap-callback-x" | "/onsnap-callback-y" | "/snap-carousel" | "/snap-x" | "/snap-y" | "/snap" | "/transformed-container";
+		ResolvedPathname(): `${"" | `/${string}`}${ReturnType<AppTypes['Pathname']>}`;
+		Asset(): "/robots.txt" | string & {};
+	}
+}

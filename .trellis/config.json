@@ -1,0 +1,29 @@
+{
+  "rootPath": "/Users/trentbrew/TURTLE/Projects/Sandbox/anmime-svelte/client-svelte",
+  "ignorePatterns": [
+    "node_modules",
+    ".git",
+    ".trellis",
+    "dist",
+    "build",
+    ".DS_Store",
+    "*.log",
+    ".output",
+    ".vercel",
+    ".netlify",
+    ".wrangler",
+    "/.svelte-kit",
+    "/build",
+    "Thumbs.db",
+    ".env",
+    ".env.*",
+    "!.env.example",
+    "!.env.test",
+    "vite.config.js.timestamp-*",
+    "vite.config.ts.timestamp-*"
+  ],
+  "debounceMs": 300,
+  "defaultBranch": "main",
+  "agentId": "agent:trentbrew",
+  "createdAt": "2026-04-17T23:52:50.475Z"
+}
