@@ -8,6 +8,7 @@
 	const CELL = 70;
 	const GAP = 10;
 	const PAD = 20;
+	const SNAP_LOCK_MS = 120;
 
 	let items = $state([
 		{ id: 1, colspan: 1, rowspan: 1 },
@@ -20,14 +21,13 @@
 	]);
 	let draggables = [];
 	let positions = $state([]);
+	let snapLockUntil = 0;
 
 	const cellStride = CELL + GAP;
 	const gridW = COLS * cellStride - GAP;
 	const gridH = $derived(
 		Math.max(BASE_ROWS, Math.ceil(items.length / COLS) + 1) * cellStride - GAP
 	);
-
-	let bodySticky;
 
 	const sizeOf = (item) => ({
 		w: item.colspan * CELL + (item.colspan - 1) * GAP,
@@ -90,15 +90,16 @@
 		return best;
 	};
 
-	const reflow = (currentPositions) => {
+	const reflow = (currentPositions, skipIndex) => {
 		draggables.forEach((d, i) => {
+			if (i === skipIndex) return;
 			const p = currentPositions[i];
 			if (!p) return;
 			animate(d, {
 				x: p.col * cellStride,
 				y: p.row * cellStride,
-				duration: 650,
-				ease: eases.outElastic(0.9, 1)
+				duration: 360,
+				ease: eases.outBack(1.5)
 			});
 		});
 	};
@@ -109,19 +110,22 @@
 			containerPadding: 0,
 			snap: cellStride,
 			onGrab: (self) => {
-				utils.set(self.$target, { z: 20 });
-				animate(self.$target, { scale: 1.08, duration: 300 });
-				bodySticky = utils.set(document.scrollingElement, { position: 'sticky' });
+				snapLockUntil = 0;
+				self.$target.classList.add('dragging');
+				animate(self.$target, { scale: 1.08, duration: 150, ease: 'cubicBezier(0.2, 0, 0, 1)' });
 			},
 			onRelease: (self) => {
 				animate(self.$target, {
 					scale: 1.0,
-					duration: 400,
-					onComplete: () => utils.set(self.$target, { z: 10 })
+					duration: 220,
+					ease: eases.outQuart,
+					onComplete: () => self.$target.classList.remove('dragging')
 				});
-				if (bodySticky) bodySticky.revert();
 			},
 			onSnap: (self) => {
+				const now = performance.now();
+				if (now < snapLockUntil) return;
+
 				const from = draggables.indexOf(self);
 				const col = utils.clamp(Math.round(self.destX / cellStride), 0, COLS - 1);
 				const row = utils.clamp(
@@ -134,17 +138,20 @@
 					animate(self, {
 						x: positions[from].col * cellStride,
 						y: positions[from].row * cellStride,
-						duration: 500,
-						ease: eases.outElastic(0.9, 1)
+						duration: 400,
+						ease: eases.outBack(1.2)
 					});
 					return;
 				}
+
+				snapLockUntil = now + SNAP_LOCK_MS;
+
 				const [movedList] = draggables.splice(from, 1);
 				const [movedItem] = items.splice(from, 1);
 				draggables.splice(to, 0, movedList);
 				items.splice(to, 0, movedItem);
 				positions = pack(items);
-				reflow(positions);
+				reflow(positions, to);
 			}
 		});
 
@@ -153,7 +160,7 @@
 			d.x = p.col * cellStride;
 			d.y = p.row * cellStride;
 		}
-		utils.set(el, { willChange: 'transform', z: 10 });
+		utils.set(el, { willChange: 'transform' });
 		return d;
 	};
 
@@ -179,8 +186,8 @@
 					animate(d, {
 						x: p.col * cellStride,
 						y: p.row * cellStride,
-						duration: 400,
-						ease: eases.outElastic(0.9, 1)
+						duration: 380,
+						ease: eases.outBack(2.2)
 					});
 				}
 			}
@@ -214,7 +221,7 @@
 			<div class="controls">
 				<button class="add-btn" onclick={addBox}>+ Add Box</button>
 			</div>
-			<div class="grid-bounds" style="width: {gridW}px; height: {gridH}px; padding: {PAD}px;">
+			<div class="grid-bounds" style="width: {gridW}px; min-height: {gridH}px; padding: {PAD}px;">
 				{#each items as item, i (item.id)}
 					{@const s = sizeOf(item)}
 					<div class="draggable grid-cell" style="width: {s.w}px; height: {s.h}px;">
@@ -242,11 +249,13 @@
 		left: 50%;
 		transform: translate(-50%, -50%);
 		box-sizing: border-box;
+		touch-action: none;
 	}
 	.grid-cell {
 		position: absolute;
 		top: 0;
 		left: 0;
+		z-index: 10;
 		background-color: var(--red, #ff4b4b);
 		border-radius: 0.5rem;
 		display: flex;
@@ -259,6 +268,9 @@
 		font-weight: bold;
 		user-select: none;
 		box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+	}
+	.grid-cell:global(.dragging) {
+		z-index: 20;
 	}
 	.grid-cell:nth-child(even) {
 		background-color: var(--yellow, #ffd166);

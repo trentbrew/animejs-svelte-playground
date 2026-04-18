@@ -179,7 +179,7 @@
 		const { x, y } = indexToXY(i);
 		d.x = x;
 		d.y = y;
-		utils.set(el, { willChange: 'transform', z: 10 });
+		utils.set(el, { willChange: 'transform' });
 		return d;
 	};
 
